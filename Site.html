@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<!--  /*Contém metadados e links para recursos.*/ -->
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloraGuia - Glossário de Plantas</title>
+   <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <script src="script.js" defer></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.min.js"></script>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    🌿 FloraGuia
+                </div>
+                <ul class="nav-links">
+                    <li><a href="javascript:void(0)" onclick="showPage('home')" class="active">Home</a></li>
+                    <li><a href="javascript:void(0)" onclick="showPage('glossary')">Glossário</a></li>
+                    <li><a href="javascript:void(0)" onclick="showPage('favorites')">Favoritos</a></li>
+                </ul>
+                <button class="admin-btn" onclick="showPage('admin')">Admin</button>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <!-- HOME PAGE -->
+            <div id="home-page" class="page">
+                <div class="home-banner fade-in">
+                    <h1>Bem-vindo ao FloraGuia</h1>
+                    <p>Descubra o mundo fascinante das plantas com nosso glossário completo</p>
+                    <div class="search-bar">
+                        <input type="text" class="search-input" placeholder="Busque por nome popular ou científico..." id="main-search">
+                        <div class="search-suggestions" id="search-suggestions"></div>
+                    </div>
+                </div>
+
+                <div class="highlights">
+                    <div class="highlight-card">
+                        <h3>🌟 Mais Populares</h3>
+                        <p>Descubra as plantas mais procuradas pelos nossos usuários</p>
+                        <button class="btn mt-2" onclick="showPopularPlants()">Ver Populares</button>
+                    </div>
+                    <div class="highlight-card">
+                        <h3>🆕 Recém Adicionadas</h3>
+                        <p>Explore as últimas adições ao nosso glossário</p>
+                        <button class="btn mt-2" onclick="showRecentPlants()">Ver Recentes</button>
+                    </div>
+                    <div class="highlight-card">
+                        <h3>🌱 Para Iniciantes</h3>
+                        <p>Plantas ideais para quem está começando</p>
+                        <button class="btn mt-2" onclick="showBeginnerPlants()">Ver Fáceis</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GLOSSARY PAGE -->
+            <div id="glossary-page" class="page hidden">
+                <div class="filters">
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label>Categoria</label>
+                            <select class="filter-select" id="category-filter">
+                                <option value="">Todas</option>
+                                <option value="suculentas">Suculentas</option>
+                                <option value="medicinais">Medicinais</option>
+                                <option value="ornamentais">Ornamentais</option>
+                                <option value="frutiferas">Frutíferas</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Clima</label>
+                            <select class="filter-select" id="climate-filter">
+                                <option value="">Todos</option>
+                                <option value="tropical">Tropical</option>
+                                <option value="subtropical">Subtropical</option>
+                                <option value="temperado">Temperado</option>
+                                <option value="desertico">Desértico</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Dificuldade</label>
+                            <select class="filter-select" id="difficulty-filter">
+                                <option value="">Todas</option>
+                                <option value="facil">Fácil</option>
+                                <option value="medio">Médio</option>
+                                <option value="dificil">Difícil</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <button class="btn" onclick="applyFilters()">Filtrar</button>
+                            <button class="btn btn-secondary" onclick="clearFilters()">Limpar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="plants-loading" class="loading hidden">
+                    <div class="spinner"></div>
+                    <p>Carregando plantas...</p>
+                </div>
+
+                <div class="plants-grid" id="plants-grid"></div>
+
+                <div class="pagination" id="pagination"></div>
+            </div>
+
+            <!-- PLANT DETAIL PAGE -->
+            <div id="plant-detail-page" class="page hidden">
+                <div class="plant-detail">
+                    <div class="plant-header">
+                        <div class="plant-title">
+                            <h1 id="plant-detail-name"></h1>
+                            <p class="plant-scientific" id="plant-detail-scientific"></p>
+                        </div>
+                        <button class="favorite-btn" id="favorite-btn" onclick="toggleFavorite()">
+                            ⭐ Favoritar
+                        </button>
+                    </div>
+
+                    <div class="image-carousel">
+                        <div class="carousel-container">
+                            <img class="carousel-image active" id="main-plant-image" src="" alt="">
+                            <div class="carousel-nav" id="carousel-nav"></div>
+                        </div>
+                    </div>
+
+                    <div class="plant-sections">
+                        <div class="section">
+                            <h2>Descrição</h2>
+                            <p id="plant-description"></p>
+                        </div>
+
+                        <div class="section">
+                            <h2>Curiosidades</h2>
+                            <p id="plant-curiosities"></p>
+                        </div>
+
+                        <div class="section">
+                            <h2>Cuidados</h2>
+                            <div class="care-grid">
+                                <div class="care-item">
+                                    <h4>💧 Rega</h4>
+                                    <p id="care-watering"></p>
+                                </div>
+                                <div class="care-item">
+                                    <h4>🌱 Solo</h4>
+                                    <p id="care-soil"></p>
+                                </div>
+                                <div class="care-item">
+                                    <h4>☀️ Luz</h4>
+                                    <p id="care-light"></p>
+                                </div>
+                                <div class="care-item">
+                                    <h4>✂️ Poda</h4>
+                                    <p id="care-pruning"></p>
+                                </div>
+                                <div class="care-item">
+                                    <h4>🌿 Fertilização</h4>
+                                    <p id="care-fertilization"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section">
+                            <h2>Distribuição Geográfica</h2>
+                            <p id="plant-distribution"></p>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-secondary mt-2" onclick="showPage('glossary')">← Voltar ao Glossário</button>
+                </div>
+            </div>
+
+            <!-- FAVORITES PAGE -->
+            <div id="favorites-page" class="page hidden">
+                <div class="plant-detail">
+                    <h1>Minhas Plantas Favoritas</h1>
+                    <div class="plants-grid" id="favorites-grid"></div>
+                    <div id="no-favorites" class="text-center hidden">
+                        <h3>Nenhuma planta favoritada ainda</h3>
+                        <p>Explore o glossário e favorite suas plantas preferidas!</p>
+                        <button class="btn mt-2" onclick="showPage('glossary')">Ir para Glossário</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ADMIN PAGE -->
+            <div id="admin-page" class="page hidden">
+                <div class="admin-panel">
+                    <h1>Painel Administrativo</h1>
+                    <div class="admin-actions">
+                        <button class="btn" onclick="showAddPlantModal()">➕ Adicionar Planta</button>
+                        <button class="btn btn-secondary" onclick="loadPlantsForAdmin()">📋 Gerenciar Plantas</button>
+                    </div>
+
+                    <div class="plants-grid" id="admin-plants-grid"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ADD/EDIT PLANT MODAL -->
+    <div id="plant-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Adicionar Planta</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <form id="plant-form">
+                <div class="form-group">
+                    <label>Nome Popular</label>
+                    <input type="text" class="form-control" id="form-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Nome Científico</label>
+                    <input type="text" class="form-control" id="form-scientific" required>
+                </div>
+                <div class="form-group">
+                    <label>Categoria</label>
+                    <select class="form-control" id="form-category" required>
+                        <option value="">Selecione</option>
+                        <option value="suculentas">Suculentas</option>
+                        <option value="medicinais">Medicinais</option>
+                        <option value="ornamentais">Ornamentais</option>
+                        <option value="frutiferas">Frutíferas</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Clima</label>
+                    <select class="form-control" id="form-climate" required>
+                        <option value="">Selecione</option>
+                        <option value="tropical">Tropical</option>
+                        <option value="subtropical">Subtropical</option>
+                        <option value="temperado">Temperado</option>
+                        <option value="desertico">Desértico</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Dificuldade</label>
+                    <select class="form-control" id="form-difficulty" required>
+                        <option value="">Selecione</option>
+                        <option value="facil">Fácil</option>
+                        <option value="medio">Médio</option>
+                        <option value="dificil">Difícil</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>URL da Imagem</label>
+                    <input type="url" class="form-control" id="form-image" placeholder="https://exemplo.com/imagem.jpg">
+                </div>
+                <div class="form-group">
+                    <label>Descrição</label>
+                    <textarea class="form-control" id="form-description" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Curiosidades</label>
+                    <textarea class="form-control" id="form-curiosities"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Rega</label>
+                    <textarea class="form-control" id="form-watering"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Solo</label>
+                    <textarea class="form-control" id="form-soil"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Luz</label>
+                    <textarea class="form-control" id="form-light"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Poda</label>
+                    <textarea class="form-control" id="form-pruning"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Fertilização</label>
+                    <textarea class="form-control" id="form-fertilization"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Distribuição Geográfica</label>
+                    <textarea class="form-control" id="form-distribution"></textarea>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn">Salvar</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
